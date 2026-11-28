@@ -3,6 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "M-Team Card Autobuy — standalone auto-buy service (Docker)",
+  "license": "MIT",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js"

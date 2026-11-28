@@ -121,3 +121,7 @@ npm start        # 默认监听 3000，数据落在 data/autobuy.db
 ```bash
 docker compose logs -f mteam-card-autobuy
 ```
+
+## 许可证
+
+[MIT](LICENSE)
