@@ -1,0 +1,9 @@
+node_modules/
+data/
+*.log
+.env
+
+# 私人信息，不同步远程
+CLAUDE.md
+.claude/
+docs/

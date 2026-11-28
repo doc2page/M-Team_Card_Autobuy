@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-Team Card Autobuy</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="app.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('mtca.theme') || 'dark';</script>
+</head>
+<body>
+<main class="container">
+  <header class="page-head">
+    <h1><img src="logo.png" alt="logo" class="logo"> <span data-i18n="title">M-Team Card Autobuy</span> <span id="status-badge" class="badge">—</span></h1>
+    <div class="head-controls">
+      <button id="btn-theme" class="theme-btn" title="切换主题">🌙</button>
+      <button id="btn-lang" class="lang-btn">中</button>
+    </div>
+  </header>
+  <div class="layout">
+    <div class="col col-main">
+      <section id="state-panel" class="panel">
+        <h2 data-i18n="state">运行状态</h2>
+        <div id="state-detail" class="state-detail">…</div>
+        <div class="actions">
+          <button id="btn-scheduler" data-i18n="btnStart">启动</button>
+          <button id="btn-logs" data-i18n="logBtn">日志</button>
+        </div>
+      </section>
+      <details id="config-panel" class="panel" open>
+        <summary class="panel-toggle" data-i18n="config">配置</summary>
+        <div class="tabs">
+          <div class="tab-btns">
+            <button type="button" class="tab-btn on" data-tab="basic" data-i18n="tabBasic">基础设置</button>
+            <button type="button" class="tab-btn" data-tab="autobuy" data-i18n="tabAutoBuy">自动购买</button>
+            <button type="button" class="tab-btn" data-tab="notify" data-i18n="tabNotify">消息推送</button>
+          </div>
+          <div class="tab-pane" data-pane="basic">
+            <div class="config-form">
+              <label><span data-i18n="lblKey">API Key</span>
+                <input id="cfg-key" type="text" data-i18n-ph="phKey" placeholder="x-api-key">
+                <button id="btn-save-key" data-i18n="saveKey">验证并保存</button>
+              </label>
+              <label><span data-i18n="apiBase">API 地址</span> <input id="cfg-api-base" type="text" data-i18n-ph="phApiBase" placeholder="https://api.m-team.cc"></label>
+              <label><span data-i18n="apiProxy">API 代理</span> <input id="cfg-api-proxy" type="text" data-i18n-ph="phApiProxy" placeholder="http://host.docker.internal:7890"></label>
+              <label><span data-i18n="interval">采集间隔(秒)</span> <input id="cfg-interval" type="number" min="0.1" step="0.1" value="60"></label>
+              <label><span data-i18n="listPageSize">每页条数</span> <input id="cfg-page-size" type="number" min="1" max="50" value="3"></label>
+              <label><span data-i18n="budget">预算总额</span> <input id="cfg-budget" type="number" value="0"> <button type="button" id="btn-reset-budget" class="btn-danger" data-i18n="resetBudget">重置已花费</button></label>
+              <label><span data-i18n="pauseThreshold">暂停阈值</span> <input id="cfg-pause" type="number" value="2000"></label>
+            </div>
+          </div>
+          <div class="tab-pane hidden" data-pane="autobuy">
+            <div class="config-form">
+              <fieldset><legend data-i18n="autoBuy">自动购买（勾选 + 阈值）</legend>
+                <div id="cfg-rarities" class="chips"></div>
+                <div id="cfg-thresholds"></div>
+                <div id="cfg-mech-chips" class="chips" style="margin-top:6px"></div>
+                <div id="cfg-mech-thresholds"></div>
+                <label><input type="checkbox" id="cfg-autobuy-enabled"> <span data-i18n="enableAutoBuy">启用自动购买</span></label>
+              </fieldset>
+            </div>
+          </div>
+          <div class="tab-pane hidden" data-pane="notify">
+            <div class="config-form">
+              <fieldset><legend data-i18n="notifySetting">消息推送</legend>
+                <label><input type="checkbox" id="cfg-notify-enabled"> <span data-i18n="enableNotify">启用推送（总闸，须至少配一个通道）</span></label>
+                <fieldset><legend><span data-i18n="discord">Discord</span> <button type="button" class="btn-test" data-channel="discord" data-i18n="sendTest">发送测试</button></legend>
+                  <label><input type="checkbox" id="cfg-discord-enabled"> <span data-i18n="enable">启用</span></label>
+                  <label><span data-i18n="webhookUrl">Webhook URL</span> <input id="cfg-discord-webhook" type="password" data-i18n-ph="phWebhookUrl" placeholder="https://discord.com/api/webhooks/…"></label>
+                  <label><span data-i18n="proxy">代理（HTTP）</span> <input id="cfg-discord-proxy" type="text" data-i18n-ph="phProxy" placeholder="http://host.docker.internal:7890"></label>
+                </fieldset>
+                <fieldset><legend><span data-i18n="ntfy">ntfy</span> <button type="button" class="btn-test" data-channel="ntfy" data-i18n="sendTest">发送测试</button></legend>
+                  <label><input type="checkbox" id="cfg-ntfy-enabled"> <span data-i18n="enable">启用</span></label>
+                  <label><span data-i18n="server">服务器</span> <input id="cfg-ntfy-server" type="text" data-i18n-ph="phNtfyServer" placeholder="https://ntfy.sh"></label>
+                  <label><span data-i18n="topic">Topic</span> <input id="cfg-ntfy-topic" type="text"></label>
+                  <label><span data-i18n="accessToken">访问令牌（可选）</span> <input id="cfg-ntfy-token" type="password" data-i18n-ph="phNtfyToken" placeholder="访问令牌"></label>
+                </fieldset>
+                <fieldset><legend><span data-i18n="telegram">Telegram</span> <button type="button" class="btn-test" data-channel="telegram" data-i18n="sendTest">发送测试</button></legend>
+                  <label><input type="checkbox" id="cfg-tg-enabled"> <span data-i18n="enable">启用</span></label>
+                  <label><span data-i18n="botToken">Bot Token</span> <input id="cfg-tg-token" type="password" data-i18n-ph="phBotToken" placeholder="输入 Bot Token"></label>
+                  <label><span data-i18n="chatId">Chat ID</span> <input id="cfg-tg-chatid" type="text"></label>
+                  <label><span data-i18n="proxy">代理（HTTP）</span> <input id="cfg-tg-proxy" type="text" data-i18n-ph="phProxy" placeholder="http://host.docker.internal:7890"></label>
+                </fieldset>
+              </fieldset>
+            </div>
+          </div>
+          <button id="btn-save-config" data-i18n="save">保存配置</button>
+        </div>
+      </details>
+    </div>
+    <div class="col col-side">
+      <details id="collects-panel" class="panel" open>
+        <summary class="panel-toggle">
+          <span data-i18n="collects">采集数据</span>
+          <span id="collects-time" class="collects-time"></span>
+        </summary>
+        <div class="table-wrap"><table id="collects-table"><thead><tr>
+          <th data-i18n="colFilm">片名</th><th data-i18n="colRarity">稀有度</th><th data-i18n="colAsk">询价</th>
+        </tr></thead><tbody></tbody></table></div>
+      </details>
+      <section id="trades-panel" class="panel">
+        <h2 data-i18n="trades">已自动购买</h2>
+        <div class="table-wrap"><table id="trades-table"><thead><tr>
+          <th data-i18n="colFilm">片名</th><th data-i18n="colRarity">稀有度</th><th data-i18n="colPrice">价格</th><th data-i18n="colTime">时间</th>
+        </tr></thead><tbody></tbody></table></div>
+      </section>
+    </div>
+  </div>
+</main>
+<div id="log-modal" class="modal-mask hidden">
+  <div class="modal-panel">
+    <div class="modal-head">
+      <span data-i18n="logTitle">采集购买日志</span>
+      <button id="log-close" class="modal-x" type="button">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="log-scroll" class="log-scroll">
+        <table id="log-table"><thead><tr>
+          <th data-i18n="logColTime">时间</th><th data-i18n="logColRarity">分类</th>
+          <th data-i18n="logColCollected">采集</th><th data-i18n="logColMatched">符合</th>
+          <th data-i18n="logColBought">购买</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+      <div id="log-more" class="log-more">—</div>
+    </div>
+  </div>
+</div>
+<script src="locales/zh.js"></script>
+<script src="locales/en.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+services:
+  mteam-card-autobuy:
+    build: .                       # context = compose 文件所在目录
+    container_name: mteam-card-autobuy
+    restart: unless-stopped
+    ports:
+      - "31313:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PORT=3000
+      - TZ=Asia/Shanghai
